@@ -3,10 +3,25 @@
  */
 package org.example;
 
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 import io.javalin.Javalin;
 
 public class App {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws SQLException {
+        try (Connection conn = Database.connect();
+        PreparedStatement stmt = conn.prepareStatement("SELECT owner_name, balance FROM accounts");
+        ResultSet rs = stmt.executeQuery()) {
+            while(rs.next()){
+                String name = rs.getString("owner_name");
+                BigDecimal balance = rs.getBigDecimal("balance");
+                System.out.printf("%s, %s%n", name, balance);
+            };
+        }
         Javalin.create(config -> {
             config.routes.get("/", ctx -> ctx.result("Hello World")); //ctx means context
         }).start(7070);
